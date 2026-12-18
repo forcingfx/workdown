@@ -45,7 +45,7 @@ The same name can mean two exercises: `ROW 50x10x3` (strength) and `ROW 1000m` (
 
 ## Status
 
-Version 0.1, draft. The format is open for comment; a reference parser comes next.
+Version 0.1, draft. The format is open for comment.
 
 ## Contributing
 
@@ -58,3 +58,13 @@ Workdown files use the extension `.wd`.
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+## Parser
+
+A reference parser in Python (standard library only) reads `.wd` files:
+
+```
+python3 -m workdown examples/*.wd
+```
+
+[docs/findings-0.1-real-world.md](docs/findings-0.1-real-world.md) shows what ten real-world sessions do to it.

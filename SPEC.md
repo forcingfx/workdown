@@ -2,222 +2,197 @@
 
 **A Markdown-like notation system for fitness and workouts.**
 
-**Version 0.1, draft.**
+**Version 0.2, draft.**
 
-**Workdown is plain text for writing down a training session, before as a target or after as a log.** It reads fine to a person without any software, and a parser turns it into sets that any training app can count. The same line works on paper, in a text message, in a calendar entry and in an email.
-
-Three ideas carry the whole format:
-
-- **Every number says what it measures.** A unit after a number (`kg`, `m`, `1:30`, `cal`) tells the parser what it is. Order on the line matters only for unitless weight, reps and sets.
-- **Names are just names.** The parser keeps an exercise name as written and knows no list of exercises. The notation alone tells it what type of exercise a line is.
-- **No line is ever thrown away.** The parser accepts what a tired person types on a phone and keeps anything it cannot read as a comment.
-
----
-
-## A session
+Workdown is the fastest way to write down a workout: by hand, on paper, or in a text message. A person reads it at a glance; a parser or an AI agent reads it without guessing.
 
 ```
-2026/12/22 - UPPER
-BENCH     60x5x5
-ROW       50x10x3
-OVERHEAD  40x8x3
-PULLDOWN  50x10x3
+upper
+bench 60 5x5
+row 50 11 11 8
+pullup x8 8 6
+run 5k 24:10
 ```
 
-- **The first line is the header:** the date, a dash, the session name. Both halves are optional. A missing date is the day the text was sent; a missing session name stays empty.
-- **Every other line is one exercise:** its name, then its numbers.
-- **Blank lines are ignored.**
+---
+
+## The eight rules
+
+**1. One exercise per line: the name, then the numbers.** Capitals do not matter. The name is everything before the first number, so it can be any words: `bench`, `leg curl`, `bench machine`.
+
+**2. The first number is the weight; every number after it is one set's reps.** Weight is in kilograms unless it says `lb`.
+
+| Written | Means |
+|---|---|
+| `bench 60 5 5 5 5 4` | 60 kg: sets of 5, 5, 5, 5 and 4 |
+| `squat 225lb 5 5 5` | 225 lb: three sets of 5 |
+
+
+**3. `5x5` means 5 sets of 5.** Sets come first, as in every gym programme.
+
+| Written | Means |
+|---|---|
+| `bench 60 5x5` | 60 kg, 5 sets of 5 |
+| `row 50 3x10 8` | 50 kg: 3 sets of 10, then one set of 8 |
+
+
+**4. `/` changes the weight for the sets that follow.**
+
+| Written | Means |
+|---|---|
+| `squat 100 5 5/90 8 8` | Two sets of 5 at 100 kg, then two sets of 8 at 90 kg |
+
+
+**5. `x` in front of a number marks reps.** Starting with it means there is no weight; after a weight it reads "for".
+
+| Written | Means |
+|---|---|
+| `pullup x8 8 6` | No weight: sets of 8, 8 and 6 |
+| `burpee x10` | 10 burpees |
+| `kb swing 24 x10` | 24 kg for 10 |
+
+
+**6. Distance, time and calories carry a short unit.**
+
+| Written | Means |
+|---|---|
+| `5k`, `400m` | Distance in kilometres or metres |
+| `24:10`, `1:02:30` | Time as minutes:seconds or hours:minutes:seconds |
+| `10'`, `30"` | Minutes, seconds |
+| `10cal` | Calories on a machine |
+
+| Written | Means |
+|---|---|
+| `run 5k 24:10` | 5 km in 24 minutes 10 seconds |
+| `run 6x1k 3:45` | 6 repeats of 1 km, 3:45 each |
+| `row 500m 1:38` | 500 m in 1:38 |
+| `plank 3x1'` | 3 sets of 1 minute |
+| `sled push 152 4x25m` | 152 kg, 4 pushes of 25 m |
+
+
+**7. Words after the numbers are a note. A line with no numbers, or one ending in `:`, is a heading.**
+
+| Written | Means |
+|---|---|
+| `squat 140 3 3 2 slow out of the hole` | A log with a note |
+| `upper` | A heading: the session's name |
+| `3 rounds:` | A heading that starts a block |
+
+
+**8. `=` separates the plan from what you did.** A line without `=` is a log of what you did. A line ending in `=` is a plan, waiting to be filled in. Numbers after `=` are what you did.
+
+| Written | Means |
+|---|---|
+| `bench 60 5x5 =` | Plan |
+| `bench 60 5x5 = 5 5 5 5 4` | Plan and result |
+| `bench 60 5 5 5 5 4` | Log |
+
 
 ---
 
-## Exercise names
+## Plans and results
 
-**A name is everything before the first number on the line.** Any words work: `BENCH`, `LEG CURL`, `ZERCHER SQUAT`, `SANDBAG THING`. Names can hold spaces.
+**Someone who only logs never types `=`.** Someone who writes plans ends every line with `=`. An athlete logging against a plan types only the numbers after the `=` that is already there.
 
-**The parser does no mapping.** It compares names after two clean-ups only: capitals are ignored and runs of spaces count as one. `leg curl` and `LEG  CURL` are the same name; `lat pull` and `PULLDOWN` are two different names. Software that prints Workdown prints names in capitals.
+**After `=`, the weight is the plan's weight.** Every number is reps; `/` changes the weight, as in rule 4.
 
-**A useful habit:** give the bare name to the version you train most, and add one word in front for any other version: `BARBELL ROW`, `INCLINE BENCH`, `LEG PRESS`.
+| Written | Means |
+|---|---|
+| `bench 60 5x5 = 5 5 5 5 4` | All at 60 kg |
+| `bench 60 5x5 = 5 5/55 8 8` | Two sets at 60 kg, then two sets of 8 at 55 kg |
+| `bench 60 5x5 = /55 5 5 5 5 5` | Every set at 55 kg |
+| `bench 60 5x5 = 5x5` | As planned |
+| `bench 60 5x5 = 5 5` | Two sets done |
+| `bench 60 5x5 = skipped` | Not done; the word is a note |
+| `run 6x1k 3:45 = 3:44 3:46 3:43 3:45 3:47 3:44` | The time of each repeat |
+
 
 ---
 
-## Exercise type
+## Blocks
 
-**The notation on a line says what type of exercise it is.** The parser reads the type from the units, never from the name.
+**A heading ending in `:` starts a block; a blank line ends it.** These headings have a meaning:
 
-| Type | The line carries | Examples |
-|---|---|---|
-| `strength` | Reps, with or without a load | `BENCH 60x5x5`, `PULL-UP BWx8x3`, `WALL BALL 6kg x100`, `BURPEE x8` |
-| `carry` | A load moved over a distance | `SLED PUSH 152kg x50m`, `FARMERS 2x24kg x200m` |
-| `cardio` | Distance, time, pace or calories, and no reps | `RUN 5km = 24:10`, `ROW 1000m @1:52`, `BIKE 20cal`, `RUN 40min @Z2` |
-
-**An exercise is its name, its tags and its type together.** The same name can therefore mean two exercises in one session, and each keeps its own history:
+| Heading | Means |
+|---|---|
+| `superset:` | Alternate the exercises set by set |
+| `3 rounds:` | Repeat the block 3 times |
+| `emom 12:` | Start the block every minute for 12 minutes |
+| `amrap 20:` | As many rounds as possible in 20 minutes |
+| `for time:` | Once through, as fast as possible |
 
 ```
-ROW  50x10x3          // strength: here, the writer's seated row
-ROW  500m = 1:45      // cardio: here, the writer's rowing machine
-```
+emom 12:
+kb swing 24 x10
+burpee x8
 
-**The type describes how the line is measured, not the movement.** A burpee broad jump written as `BURPEE JUMP 80m` is `cardio`; written as `BURPEE JUMP x20` it is `strength`.
-
----
-
-## Numbers and units
-
-**A number with a unit is read by its unit, wherever it sits on the line.**
-
-| Written | Measures | Examples |
-|---|---|---|
-| `kg`, `lb` | Load | `47.5kg`, `2x24kg` (one 24 kg weight in each hand) |
-| `BW`, `BW+10` | Bodyweight, or bodyweight plus added load | `BWx10x3`, `BW+10x5x3` |
-| `m`, `km` | Distance | `50m`, `1km` |
-| `1:30`, `90s`, `12min` | Time | `= 3:58`, `rest 90s` |
-| `cal` | Calories on a machine | `20cal` |
-
-**Unitless numbers read in the classic order: weight, reps, sets.** `BENCH 60x5x5` is 60 kg for 5 sets of 5 reps; `BENCH 60x5` is one set of 5; `BURPEE x8` is 8 reps. A unitless weight is kilograms.
-
-**Distance and time always need their unit.** `ROW 1000` is read as 1,000 reps, so a 1,000 m row on a rowing machine is written `ROW 1000m`.
-
-**A count after a distance or time is repeats:** `RUN 1km x8` is eight 1 km runs.
-
-**Reps that differ per set are listed with commas:** `OVERHEAD 40x8,8,6` is 22 kg for three sets of 9, 9 and 7 reps.
-
-**Weight that changes between sets is listed in pairs:** `SQUAT 50x5, 55x5, 60x3`.
-
-**One side at a time:** add `each`, as in `LUNGE 20kgx10x3 each`.
-
----
-
-## Targets, results and rest
-
-| Written | Means | Example |
-|---|---|---|
-| `@` | Target: a pace, effort or heart-rate zone | `RUN 1km x8 @3:50`, `SQUAT 80x5x5 @RPE8`, `RUN 40min @Z2` |
-| `=` | Result: the time or score you got | `ROW 1000m = 3:58` |
-| `rest` | Rest after each set or repeat | `RUN 1km x8 @3:50 rest 1:00` |
-
-**Rest is printed as the word `rest`.** The parser also accepts `r1:00` and `r90s`.
-
----
-
-## Marking a log
-
-| Marker | Means | Example |
-|---|---|---|
-| `w` before a weight | Warmup set, not counted | `BENCH w20x5, w40x3, 60x5x5` |
-| `F` after a rep count | That set ended at failure | `OVERHEAD 40x8,8,6F` |
-| `D` after a rep count | Drop set: weight lowered and the set continued | `LEG CURL 40x10,10,7D` |
-| `✓` at the end | Every target rep done | `BENCH 60x5x5 ✓` |
-| `✗` at the end | Some target reps missed | `OVERHEAD 40x8,8,6F ✗` |
-| `PR!` at the end | Personal record | `SQUAT 60x5 PR!` |
-
-**The markers are optional.** Software can work out progression from the numbers, so `✓` and `✗` are for the writer's own reading.
-
----
-
-## Tags
-
-**A word in square brackets says how this exercise was done differently.** It goes right after the name.
-
-```
-BENCH [machine]  40x10x3
-SQUAT [hotel]    40x8x3
-SQUAT [pause]    50x3x3
-```
-
-**A tag is part of the exercise.** `BENCH [machine]` is a different exercise from `BENCH`, with its own history, so a one-off on other equipment never moves the numbers of the lift you train. Several tags can follow one name, and their order does not matter.
-
----
-
-## Groupings
-
-**A line ending in a colon starts a group; the indented lines under it belong to it.**
-
-```
-SUPERSET:
-  BENCH  60x5x5
-  ROW    50x10x3
-
-4 ROUNDS:
-  WALL BALL  6kg x20
-  ROW        250m
-
-EMOM 12:
-  BURPEE  x8
-
-AMRAP 20:
-  RUN    400m
-  LUNGE  20kg x20m
-
-FOR TIME:
-  SKI  1000m
-  RUN  1km
+for time:
+ski 1000m
+run 1k
 = 8:41
 ```
 
-- **`SUPERSET:`** alternates the exercises set by set.
-- **`N ROUNDS:`** repeats the block N times.
-- **`EMOM N:`** does the block at the start of every minute for N minutes.
-- **`AMRAP N:`** repeats the block as many times as possible in N minutes; the result is the rounds done, as `= 5 rounds + 12`.
-- **`FOR TIME:`** does the block once as fast as possible; the result is the time.
+A line holding only `=` and a result closes the block above it with its result.
 
 ---
 
-## Comments
+## Extras
 
-**Text after `//` is a comment** and runs to the end of the line. A line that starts with `//` is a comment on its own.
+**`@` adds effort or pace:** `squat 140 3x3 @8` (effort 8 out of 10), `run 6x1k @3:45`, `squat 4x6 @70%`. `@` with a weight sets the weight: `squat 3x5 @140kg`.
 
-```
-OVERHEAD 40x8,8,6F // left shoulder tight
-// gym was packed, swapped the order
-```
+**A date heading dates the session:** `22.12.`, `22.12.2026`, `2026-12-22` or `22 Dec`. Without one, the session has the date it was written or sent. Each date heading starts a new session.
 
 ---
 
-## Forgiveness
+## What a parser accepts and what it flags
 
-**The parser accepts what a person types, not only what this page prints.**
+**A parser accepts the habits of notes apps,** and they change nothing: Markdown marks at the start of a line (`#`, `-`, `- [ ]`, `1.`, `A1.`), a colon after the name (`squat:`), a space before a unit (`8.2 km`, `140 kg`), `×` for `x`.
 
-- **Spacing and capitals:** any number of spaces, any mix of upper and lower case.
-- **The x:** `x`, `X`, `×` and `*` all work.
-- **Kilograms:** `47.5kg`, `47.5 kg` and `47.5` are the same.
-- **Set lists:** `9,9,7`, `9, 9, 7` and `9 9 7` are the same.
-- **Dates:** `2026/12/22`, `2026-12-22`, `22.12.2026` and `22.12.` are the same day; a date without a year is the most recent such day up to when the text was sent. Single-digit days and months work in every form.
-- **Lines it cannot read:** kept as a comment with a flag, never dropped.
+**A parser never guesses.** It flags a line, keeps it as written, and suggests a fix when:
+
+- **`x` has spaces on both sides:** `100 x 5` could be 100 kg for 5 or 100 sets of 5; the suggestion is `100 5`.
+- **a set count is over 10:** `deadlift 180x1` would be 180 sets of 1; the suggestion is `deadlift 180 1`.
+- **three numbers are joined by `x`:** `ohp 40x8x3` has two readings; the suggestion is `ohp 40 3x8`.
+- **a weight has no reps:** `thruster 43` says nothing about the work done.
+- **a comma touches the weight:** `62,5 5 5` could be 62.5 kg or 62 kg for 5; the suggestion is `62.5`.
+- **a number does not fit:** a number after a note has started, or a token it cannot read.
 
 ---
 
 ## Examples
 
-**A Lower session, as a target:**
+**A plan, sent the night before:**
 
 ```
-2026/12/22 - LOWER
-SQUAT     80x5x5
-RDL       70x8x3
-LEG CURL  40x10x3
+upper
+bench 60 5x5 =
+row 50 10 10 10 =
+ohp 40 8 8 8 =
+pulldown 55 10 10 10 =
 ```
 
-**The same session, logged:**
+**The same plan, filled in at the gym:**
 
 ```
-19.12. - LOWER
-SQUAT     w20x5, w50x5, 80x5x5 ✓
-RDL       70x8,8,7 ✗
-LEG CURL  40x10,10,9
-ROW       10min // finisher
+upper
+bench 60 5x5 = 5x5
+row 50 10 10 10 = 10 10 9
+ohp 40 8 8 8 = 8 8 7
+pulldown 55 10 10 10 = /50 10 10 10  machine was taken
 ```
 
-**A Hyrox race simulation:**
+**A Hyrox simulation, logged:**
 
 ```
-2026/12/22 - HYROX SIM
-RUN          1km x8 @3:50 rest 1:00
-SKI          1000m = 3:58
-SLED PUSH    152kg x50m
-SLED PULL    103kg x50m
-BURPEE JUMP  80m
-ROW          1000m @1:52
-FARMERS      2x24kg x200m
-LUNGE        20kg x100m
-WALL BALL    6kg x100 // target 3 m
+22.12.
+hyrox sim
+run 8x1k 3:50
+ski 1000m 3:58
+sled push 152 50m
+sled pull 103 50m
+burpee jump 80m
+row 1000m 3:52
+farmer 48 200m
+lunge 20 100m
+wall ball 6 100
 ```

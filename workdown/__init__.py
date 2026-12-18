@@ -1,1 +1,1 @@
-from .parser import Entry, Group, Note, ParseError, Session, Set, parse  # noqa: F401
+from .parser import Flag, Line, Session, Set, Side, parse  # noqa: F401

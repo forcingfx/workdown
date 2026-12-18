@@ -1,4 +1,4 @@
-"""python -m workdown FILE.wd [...]: parse each file and report what it read.
+"""python -m workdown FILE.wd [...]: parse each file and show what it read.
 
 --json prints the parsed sessions instead of the summary.
 """
@@ -8,54 +8,43 @@ import json
 import sys
 from pathlib import Path
 
-from .parser import Entry, Group, Note, parse
+from .parser import Line, Side, parse
 
 
-def summary(path: Path, sent: dt.date) -> tuple[str, int, int]:
-    s = parse(path.read_text(encoding="utf-8"), sent)
-    out = [f"== {path}  date={s.date}  name={s.name!r}"]
-    ok = bad = 0
+def show_side(side: Side) -> str:
+    out = []
+    for s in side.sets:
+        b = []
+        if s.weight_kg is not None:
+            b.append(f"{s.weight_kg:g}kg")
+        if s.reps is not None:
+            b.append(f"{s.reps}r" + ("F" if s.failure else ""))
+        if s.distance_m is not None:
+            b.append(f"{s.distance_m:g}m")
+        if s.time_s is not None:
+            b.append(f"{s.time_s:g}s")
+        if s.cal is not None:
+            b.append(f"{s.cal:g}cal")
+        out.append(" ".join(b))
+    txt = " | ".join(out)
+    return txt + (f" @{side.effort}" if side.effort else "")
 
-    def show(e: Entry, pad: str) -> None:
-        tags = f" [{', '.join(e.tags)}]" if e.tags else ""
-        work = [x for x in e.sets if not x.warmup]
-        bits = []
-        for x in work:
-            b = []
-            if x.bodyweight:
-                b.append("BW" + (f"+{x.load_kg:g}" if x.load_kg else ""))
-            elif x.load_kg is not None:
-                b.append(f"{x.implements}x{x.load_kg:g}kg" if x.implements > 1 else f"{x.load_kg:g}kg")
-            if x.reps is not None:
-                b.append(f"{x.reps}r" + ("F" if x.failure else "") + ("D" if x.drop else ""))
-            if x.distance_m is not None:
-                b.append(f"{x.distance_m:g}m")
-            if x.time_s is not None:
-                b.append(f"{x.time_s:g}s")
-            if x.cal is not None:
-                b.append(f"{x.cal:g}cal")
-            if x.repeats > 1:
-                b.append(f"x{x.repeats}")
-            bits.append(" ".join(b))
-        extra = []
-        if e.target:
-            extra.append("@" + ",".join(e.target))
-        if e.result:
-            extra.append("=" + e.result)
-        if e.rest_s:
-            extra.append(f"rest {e.rest_s:g}s")
-        out.append(f"{pad}ok  L{e.line:<3} {e.type:<8} {e.name}{tags}: {' | '.join(bits)} {' '.join(extra)}".rstrip())
 
-    for it in s.items:
-        if isinstance(it, Entry):
-            show(it, "  "); ok += 1
-        elif isinstance(it, Group):
-            out.append(f"  ok  L{it.line:<3} group    {it.label} {('= ' + it.result) if it.result else ''}")
-            for e in it.entries:
-                show(e, "    "); ok += 1
-        elif isinstance(it, Note) and it.flag:
-            out.append(f"  ??  L{it.line:<3} {it.text!r}  -> {it.flag}"); bad += 1
-    return "\n".join(out), ok, bad
+def show(ln: Line) -> str:
+    where = f"L{ln.n:<3}"
+    if ln.kind == "flag":
+        sug = f"  try: {ln.suggestion}" if ln.suggestion else ""
+        return f"  ??  {where} {ln.text.strip()!r} -> {ln.flag}{sug}"
+    if ln.kind in ("heading", "block", "result"):
+        return f"  --  {where} {ln.kind:<8} {ln.name or ln.note}"
+    label = f"{ln.label}: " if ln.label else ""
+    parts = []
+    if ln.target:
+        parts.append("plan " + show_side(ln.target))
+    if ln.actual:
+        parts.append(("did " if ln.status == "done" else "") + show_side(ln.actual))
+    note = f"  // {ln.note}" if ln.note else ""
+    return f"  ok  {where} {ln.status:<4} {label}{ln.name}: {' = '.join(parts)}{note}"
 
 
 def main() -> None:
@@ -65,16 +54,21 @@ def main() -> None:
     ap.add_argument("--sent", type=dt.date.fromisoformat, default=dt.date.today())
     a = ap.parse_args()
     if a.json:
-        print(json.dumps([parse(p.read_text(encoding="utf-8"), a.sent).to_dict() for p in a.files],
-                         indent=1, default=str))
+        print(json.dumps([[s.to_dict() for s in parse(p.read_text(encoding="utf-8"), a.sent)]
+                          for p in a.files], indent=1))
         return
-    tot_ok = tot_bad = 0
+    ok = bad = 0
     for p in a.files:
-        text, ok, bad = summary(p, a.sent)
-        print(text, f"\n  -> {ok} read, {bad} flagged\n")
-        tot_ok += ok; tot_bad += bad
-    print(f"TOTAL {tot_ok} lines read, {tot_bad} flagged")
-    sys.exit(1 if tot_bad else 0)
+        print(f"== {p}")
+        for s in parse(p.read_text(encoding="utf-8"), a.sent):
+            print(f"  session {s.date} {s.name!r}")
+            for ln in s.lines:
+                print(show(ln))
+                ok += ln.kind == "exercise"
+                bad += ln.kind == "flag"
+        print()
+    print(f"TOTAL {ok} exercise lines read, {bad} flagged")
+    sys.exit(1 if bad else 0)
 
 
 if __name__ == "__main__":

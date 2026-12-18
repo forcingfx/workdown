@@ -2,54 +2,62 @@
 
 **A Markdown-like notation system for fitness and workouts.**
 
-Plain text for training sessions that people can read and software can parse.
+The fastest way to write down a workout, by hand or in a text message. A person reads it at a glance; a parser or an AI agent reads it without guessing.
 
 ```
-2026/12/22 - UPPER
-BENCH     60x5x5
-ROW       50x10x3
-OVERHEAD  40x8x3
-PULLDOWN  55x10x3
+upper
+bench 60 5x5
+row 50 11 11 8
+pullup x8 8 6
+run 5k 24:10
 ```
 
-`BENCH 60x5x5` is 60 kg for 5 sets of 5 reps. Write it on paper, text it to yourself, paste it into a calendar entry: it reads the same everywhere, and a parser turns it into sets.
+`bench 60 5x5` is 60 kg for 5 sets of 5. That session is 60 characters: it fits in a text message with room to spare.
 
-## Why
+## The eight rules
 
-Every training app has its own logging screen, and every coach writes sessions their own way. A plain-text format lets a session move between paper, chat, notes and software without being retyped. It is to a workout log what Markdown is to a document.
+1. One exercise per line: the name, then the numbers.
+2. The first number is the weight; every number after it is one set's reps.
+3. `5x5` means 5 sets of 5.
+4. `/` changes the weight: `squat 100 5 5/90 8 8`.
+5. `x` in front of a number marks reps: `pullup x8 8 6` has no weight.
+6. Distance, time and calories carry a short unit: `5k`, `400m`, `24:10`, `10'`, `10cal`.
+7. Words after the numbers are a note. A line with no numbers, or one ending in `:`, is a heading.
+8. `=` separates the plan from what you did: `bench 60 5x5 =` is a plan, `bench 60 5x5 = 5 5 5 5 4` is the plan and the result, and a line without `=` is a log.
 
-## Three ideas
+## Built for a phone keyboard
 
-- **Every number says what it measures.** `kg`, `m`, `1:30`, `cal`: a unit tells the parser what a number is. Order matters only for unitless weight, reps and sets.
-- **Names are just names.** Workdown has no list of exercises. `BENCH`, `LEG CURL` and `SANDBAG THING` are all valid, and the parser never maps one name to another.
-- **No line is ever thrown away.** Spacing, capitals, `x` or `×`, `kg` or no `kg`: the parser accepts what a tired person types on a phone, and keeps anything it cannot read as a comment.
+After the exercise name, a whole line can be typed without leaving the number layer of the iPhone keyboard or Gboard: digits, space, `/`, `:`, `'`, `@` and `,` all sit there. Someone who only logs never types `=`; a plan arrives with the `=` already in place.
 
 ## It is not only for lifting
 
-The notation decides the type of exercise: reps make it **strength**, a load over a distance makes it **carry**, and distance, time, pace or calories make it **cardio**.
-
 ```
-2026-12-22 - HYROX SIM
-RUN        1km x8 @3:50 rest 1:00
-SLED PUSH  152kg x50m
-ROW        1000m @1:52
-WALL BALL  6kg x100
+hyrox sim
+run 8x1k 3:50
+ski 1000m 3:58
+sled push 152 50m
+wall ball 6 100
 ```
-
-The same name can mean two exercises: `ROW 50x10x3` (strength) and `ROW 1000m` (cardio) keep separate histories.
 
 ## Read more
 
-- [SPEC.md](SPEC.md): the full format, including tags, groupings (supersets, rounds, EMOM, AMRAP, for time), log markers and the forgiveness rules.
+- [SPEC.md](SPEC.md): the full format, with plans and results, blocks (`emom 12:`, `3 rounds:`), extras and what a parser flags.
 - [examples/](examples/): sessions written in Workdown, as `.wd` files.
+- [docs/findings-0.2-real-world.md](docs/findings-0.2-real-world.md): ten real-world sessions run through the parser.
+
+## Parser
+
+A reference parser in Python, standard library only:
+
+```
+python3 -m workdown examples/*.wd
+```
+
+It never guesses: a line with two readings is flagged, kept as written, and given a suggested fix when the fix reads cleanly.
 
 ## Status
 
-Version 0.1, draft. The format is open for comment.
-
-## Contributing
-
-Open an issue with the session you could not write in Workdown. Real sessions that do not fit are the most useful input.
+Version 0.2, draft. Open an issue with a session you could not write in Workdown.
 
 ## Files
 
@@ -58,13 +66,3 @@ Workdown files use the extension `.wd`.
 ## License
 
 MIT, see [LICENSE](LICENSE).
-
-## Parser
-
-A reference parser in Python (standard library only) reads `.wd` files:
-
-```
-python3 -m workdown examples/*.wd
-```
-
-[docs/findings-0.1-real-world.md](docs/findings-0.1-real-world.md) shows what ten real-world sessions do to it.

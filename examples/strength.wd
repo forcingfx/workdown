@@ -1,6 +1,5 @@
-// A strength session, written as a target before training.
-2026/12/22 - UPPER
-BENCH     60x5x5
-ROW       50x10x3
-OVERHEAD  40x8x3
-PULLDOWN  55x10x3
+upper
+bench 60 5x5 =
+row 50 10 10 10 =
+ohp 40 8 8 8 =
+pulldown 55 10 10 10 =

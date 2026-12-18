@@ -1,21 +1,20 @@
-// Supersets, rounds, EMOM, AMRAP and for-time blocks.
-SUPERSET:
-  BENCH  60x5x5
-  ROW    50x10x3
+superset:
+bench 60 5x5
+row 50 3x10
 
-4 ROUNDS:
-  WALL BALL  6kg x20
-  ROW        250m
+4 rounds:
+wall ball 6 x20
+row 250m
 
-EMOM 12:
-  BURPEE  x8
+emom 12:
+burpee x8
 
-AMRAP 20:
-  RUN    400m
-  LUNGE  20kg x20m
+amrap 20:
+run 400m
+lunge 20 20m
 = 5 rounds + 12
 
-FOR TIME:
-  SKI  1000m
-  RUN  1km
+for time:
+ski 1000m
+run 1k
 = 8:41

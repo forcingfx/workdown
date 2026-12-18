@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2 (draft)
+
+- Eight rules, built for typing on a phone's number keyboard.
+- The first number is the weight; numbers after it are reps per set; `5x5` is sets times reps.
+- `/` changes the weight; `x` in front of a number marks reps.
+- `=` separates plan from result: no `=` is a log, a trailing `=` is a plan.
+- Words after the numbers are a note; tags, `//` comments, `BW`, `w` and the fixed header are gone.
+- The parser never guesses: it flags lines with two readings and suggests a fix that reads cleanly.
+
 ## 0.1 (draft)
 
 - Units decide meaning; unitless numbers read as weight, reps, sets.

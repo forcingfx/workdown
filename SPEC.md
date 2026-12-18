@@ -1,8 +1,10 @@
-# WML: Workout Markup Language
+# Workdown
+
+**A Markdown-like notation system for fitness and workouts.**
 
 **Version 0.1, draft.**
 
-**WML is plain text for writing down a training session, before as a target or after as a log.** It reads fine to a person without any software, and a parser turns it into sets that any training app can count. The same line works on paper, in a text message, in a calendar entry and in an email.
+**Workdown is plain text for writing down a training session, before as a target or after as a log.** It reads fine to a person without any software, and a parser turns it into sets that any training app can count. The same line works on paper, in a text message, in a calendar entry and in an email.
 
 Three ideas carry the whole format:
 
@@ -32,7 +34,7 @@ PULLDOWN  50x10x3
 
 **A name is everything before the first number on the line.** Any words work: `BENCH`, `LEG CURL`, `ZERCHER SQUAT`, `SANDBAG THING`. Names can hold spaces.
 
-**The parser does no mapping.** It compares names after two clean-ups only: capitals are ignored and runs of spaces count as one. `leg curl` and `LEG  CURL` are the same name; `lat pull` and `PULLDOWN` are two different names. Software that prints WML prints names in capitals.
+**The parser does no mapping.** It compares names after two clean-ups only: capitals are ignored and runs of spaces count as one. `leg curl` and `LEG  CURL` are the same name; `lat pull` and `PULLDOWN` are two different names. Software that prints Workdown prints names in capitals.
 
 **A useful habit:** give the bare name to the version you train most, and add one word in front for any other version: `BARBELL ROW`, `INCLINE BENCH`, `LEG PRESS`.
 

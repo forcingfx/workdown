@@ -1,6 +1,8 @@
-# WML: Workout Markup Language
+# Workdown
 
-**Plain text for training sessions that people can read and software can parse.**
+**A Markdown-like notation system for fitness and workouts.**
+
+Plain text for training sessions that people can read and software can parse.
 
 ```
 2026/12/22 - UPPER
@@ -19,7 +21,7 @@ Every training app has its own logging screen, and every coach writes sessions t
 ## Three ideas
 
 - **Every number says what it measures.** `kg`, `m`, `1:30`, `cal`: a unit tells the parser what a number is. Order matters only for unitless weight, reps and sets.
-- **Names are just names.** WML has no list of exercises. `BENCH`, `LEG CURL` and `SANDBAG THING` are all valid, and the parser never maps one name to another.
+- **Names are just names.** Workdown has no list of exercises. `BENCH`, `LEG CURL` and `SANDBAG THING` are all valid, and the parser never maps one name to another.
 - **No line is ever thrown away.** Spacing, capitals, `x` or `×`, `kg` or no `kg`: the parser accepts what a tired person types on a phone, and keeps anything it cannot read as a comment.
 
 ## It is not only for lifting
@@ -39,7 +41,7 @@ The same name can mean two exercises: `ROW 50x10x3` (strength) and `ROW 1000m` (
 ## Read more
 
 - [SPEC.md](SPEC.md): the full format, including tags, groupings (supersets, rounds, EMOM, AMRAP, for time), log markers and the forgiveness rules.
-- [examples/](examples/): sessions written in WML.
+- [examples/](examples/): sessions written in Workdown, as `.wd` files.
 
 ## Status
 
@@ -47,4 +49,12 @@ Version 0.1, draft. The format is open for comment; a reference parser comes nex
 
 ## Contributing
 
-Open an issue with the session you could not write in WML. Real sessions that do not fit are the most useful input.
+Open an issue with the session you could not write in Workdown. Real sessions that do not fit are the most useful input.
+
+## Files
+
+Workdown files use the extension `.wd`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

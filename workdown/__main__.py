@@ -18,11 +18,11 @@ def show_side(side: Side) -> str:
         if s.weight_kg is not None:
             b.append(f"{s.weight_kg:g}kg")
         if s.reps is not None:
-            b.append(f"{s.reps}r" + ("F" if s.failure else ""))
+            b.append(f"{s.reps}" + (f"-{s.reps_max}" if s.reps_max else "") + "r" + ("F" if s.failure else ""))
         if s.distance_m is not None:
-            b.append(f"{s.distance_m:g}m")
+            b.append(f"{s.distance_m:g}" + (f"-{s.distance_max_m:g}" if s.distance_max_m else "") + "m")
         if s.time_s is not None:
-            b.append(f"{s.time_s:g}s")
+            b.append(f"{s.time_s:g}" + (f"-{s.time_max_s:g}" if s.time_max_s else "") + "s")
         if s.cal is not None:
             b.append(f"{s.cal:g}cal")
         out.append(" ".join(b))

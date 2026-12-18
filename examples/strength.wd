@@ -1,5 +1,5 @@
 upper
 bench 60 5x5 =
-row 50 10 10 10 =
+row 50 3x8-12 =
 ohp 40 8 8 8 =
 pulldown 55 10 10 10 =

@@ -1,4 +1,4 @@
-"""Reference parser for Workdown 0.2 (see SPEC.md).
+"""Reference parser for Workdown 0.2 (see README.md).
 
 Pure functions, standard library only. `parse(text, sent=None)` returns a list
 of sessions. Nothing is dropped and nothing is guessed: a line with more than
@@ -24,6 +24,13 @@ class Set:
     time_s: float | None = None
     cal: float | None = None
     failure: bool = False
+    reps_max: int | None = None        # 8-12: reps 8, reps_max 12
+    distance_max_m: float | None = None
+    time_max_s: float | None = None
+
+    @property
+    def is_range(self) -> bool:
+        return any(v is not None for v in (self.reps_max, self.distance_max_m, self.time_max_s))
 
 
 @dataclass
@@ -150,8 +157,18 @@ def dist_m(tok: str) -> float | None:
     return float(m[1]) * (1 if m[2].lower() == "m" else 1000)
 
 
+RANGE = re.compile(rf"^({NUM})-({NUM})([^\d.].*)$")
+REP_RANGE = re.compile(r"^(\d+)-(\d+)$")
+
+
 def unit_set(tok: str) -> Set | None:
-    """A distance, time or calorie token as one set."""
+    """A distance, time or calorie token as one set; a range like 5-8k or 60-90' too."""
+    m = RANGE.match(tok)
+    if m:
+        lo, hi = unit_set(m[1] + m[3]), unit_set(m[2] + m[3])
+        if lo and hi:
+            lo.distance_max_m, lo.time_max_s = hi.distance_m, hi.time_s
+            return lo
     if dist_m(tok) is not None:
         return Set(distance_m=dist_m(tok))
     if time_s(tok) is not None:
@@ -220,7 +237,11 @@ def parse_side(text: str, actual: bool, weight: float | None) -> tuple[Side, str
             if n > MAX_SETS:
                 raise Flag(f"{n} sets", f"{tok} -> {n} {unit}")
             r = REPS.match(unit)
-            if r:
+            rr = REP_RANGE.match(unit)
+            if rr:
+                r = rr
+                new = [Set(weight_kg=weight, reps=int(rr[1]), reps_max=int(rr[2])) for _ in range(n)]
+            elif r:
                 new = [Set(weight_kg=weight, reps=int(r[1]), failure=bool(r[2])) for _ in range(n)]
             else:
                 u = unit_set(unit)
@@ -258,6 +279,12 @@ def parse_side(text: str, actual: bool, weight: float | None) -> tuple[Side, str
             if not r:
                 raise Flag(f"{tok} is not a whole number of reps")
             side.sets.append(Set(weight_kg=weight, reps=int(r[1])))
+            last = []
+            continue
+        rr = REP_RANGE.match(tok)
+        if rr:
+            side.sets.append(Set(weight_kg=weight, reps=int(rr[1]), reps_max=int(rr[2])))
+            no_weight = True
             last = []
             continue
         if REPS.match(tok):           # 7f
@@ -307,12 +334,20 @@ def parse_exercise(n: int, raw: str, body: str) -> Line:
             raise Flag("a weight with no reps, distance or time")
         raise Flag("no reps, distance, time or calories")
     _mixed(target, name, rest)
+    _note_data(note)
     line.target, line.note = target, note
+    if not eq and any(x.is_range for x in target.sets):
+        head = body[:len(body) - len(note)].rstrip() if note else body.rstrip()
+        raise Flag("a range in a log; a range is a plan",
+                   f"{body} -> {head} =" + (f" {note}" if note else ""))
     if not eq:
         line.status = "log"
         line.actual, line.target = line.target, None
         return line
     actual, note2, _ = parse_side(done, True, weight)
+    _note_data(note2)
+    if any(x.is_range for x in actual.sets):
+        raise Flag("a range after =; what you did is one number")
     line.note = note2
     if not actual.sets:
         line.status = "plan"
@@ -339,6 +374,14 @@ def _suggest(body: str, f: Flag) -> str:
     except Flag:
         return ""
     return fixed
+
+
+def _note_data(note: str) -> None:
+    """A note that holds a distance or a time is probably a second effort."""
+    for tok in re.findall(r"[^\s,/()]+", note):
+        tok = tok.lstrip("@")
+        if dist_m(tok) is not None or (time_s(tok) is not None and not PLAIN.match(tok)):
+            raise Flag(f"the note holds {tok!r}; one effort per line")
 
 
 def _mixed(side: Side, name: str, rest: str) -> None:

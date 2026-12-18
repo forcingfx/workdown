@@ -1,5 +1,7 @@
 # What real-world sessions do to the 0.1 parser
 
+*This page records version 0.1, tagged `v0.1`. For the current version, see [findings-0.2-real-world.md](findings-0.2-real-world.md).*
+
 **Ten sessions written the way people actually log them, run through the 0.1 reference parser: 6 of 74 lines came out fully right.** The files are in [`examples/real-world/`](../examples/real-world/). Rerun with:
 
 ```
